@@ -6,6 +6,7 @@
 build/
 bin/
 graph-grasp
+instances/*
 
 # Static and shared libraries
 *.a

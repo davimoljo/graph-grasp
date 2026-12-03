@@ -1,6 +1,6 @@
-CC      := gcc
-CFLAGS  := -std=c11 -Wall -Wextra -Wpedantic -O2 -Iinclude
-LDFLAGS := -lm
+CXX      := g++
+CXXFLAGS := -std=c++17 -Wall -Wextra -Wpedantic -O2 -Iinclude
+LDFLAGS  :=
 
 ifeq ($(OS),Windows_NT)
     EXE_EXT := .exe
@@ -22,22 +22,22 @@ BUILD_DIR := build
 BIN_DIR   := bin
 TARGET    := $(BIN_DIR)/graph-grasp$(EXE_EXT)
 
-SRCS := $(wildcard $(SRC_DIR)/*.c)
-OBJS := $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(SRCS))
+SRCS := $(wildcard $(SRC_DIR)/*.cpp)
+OBJS := $(patsubst $(SRC_DIR)/%.cpp,$(BUILD_DIR)/%.o,$(SRCS))
 DEPS := $(OBJS:.o=.d)
 
 .PHONY: all debug clean rebuild help
 
 all: $(TARGET)
 
-debug: CFLAGS := -std=c11 -Wall -Wextra -Wpedantic -g -O0 -DDEBUG -Iinclude
+debug: CXXFLAGS := -std=c++17 -Wall -Wextra -Wpedantic -g -O0 -DDEBUG -Iinclude
 debug: clean $(TARGET)
 
 $(TARGET): $(OBJS) | $(BIN_DIR)
-	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
+	$(CXX) $(CXXFLAGS) $^ -o $@ $(LDFLAGS)
 
-$(BUILD_DIR)/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)
-	$(CC) $(CFLAGS) -MMD -MP -c $< -o $@
+$(BUILD_DIR)/%.o: $(SRC_DIR)/%.cpp | $(BUILD_DIR)
+	$(CXX) $(CXXFLAGS) -MMD -MP -c $< -o $@
 
 $(BIN_DIR):
 	$(call MKDIR,$(BIN_DIR))
