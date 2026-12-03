@@ -1,0 +1,37 @@
+# Compiled binaries and object files
+*.o
+*.d
+*.out
+*.exe
+build/
+bin/
+graph-grasp
+
+# Static and shared libraries
+*.a
+*.so
+*.dylib
+
+# Debug and profiling files
+*.gch
+*.gcda
+*.gcno
+*.gcov
+core
+vgcore.*
+callgrind.out.*
+
+# Generated results (keep directory structure)
+results/*
+!results/.gitkeep
+
+# Editor and IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS generated files
+.DS_Store
+Thumbs.db
