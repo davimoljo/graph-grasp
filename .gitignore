@@ -7,6 +7,8 @@ build/
 bin/
 graph-grasp
 instances/*
+!instances/testes/
+!instances/literatura/
 
 # Static and shared libraries
 *.a
