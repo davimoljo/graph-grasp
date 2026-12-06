@@ -26,7 +26,7 @@ SRCS := $(wildcard $(SRC_DIR)/*.cpp)
 OBJS := $(patsubst $(SRC_DIR)/%.cpp,$(BUILD_DIR)/%.o,$(SRCS))
 DEPS := $(OBJS:.o=.d)
 
-.PHONY: all debug clean rebuild help
+.PHONY: all debug clean rebuild help test
 
 all: $(TARGET)
 
@@ -50,6 +50,11 @@ clean:
 	$(call RMDIR,$(BIN_DIR))
 
 rebuild: clean all
+
+# Testes: compila tests/*.cpp com os módulos do projeto (menos o main.cpp) e roda
+test: $(filter-out $(BUILD_DIR)/main.o,$(OBJS)) | $(BIN_DIR)
+	$(CXX) $(CXXFLAGS) tests/*.cpp $^ -o $(BIN_DIR)/testes$(EXE_EXT)
+	./$(BIN_DIR)/testes$(EXE_EXT)
 
 help:
 	@echo "Alvos disponiveis:"
