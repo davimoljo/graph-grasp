@@ -1,4 +1,5 @@
 #include "../include/graph.hpp"
+#include "../include/greedy.hpp"
 
 #include <filesystem>
 #include <iostream>
@@ -64,6 +65,15 @@ int main() {
     }
 
     std::cout << colors::YELLOW << "Leitura de arquivos encerrada" << colors::RESET << std::endl;
-    
+
+    Solution solution = deterministic_greedy(g);
+
+    std::cout << colors::YELLOW << "Árvore geradora gulosa:" << colors::RESET << std::endl;
+    for(const Edge& edge : solution.edges)
+        std::cout << edge.first << " " << edge.second << std::endl;
+
+    std::cout << colors::GREEN << "Ramificações: " << solution.branches
+              << colors::RESET << std::endl;
+
     return 0;
 }
