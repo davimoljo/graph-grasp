@@ -1,6 +1,6 @@
 #include "constructive.hpp"
 #include <algorithm>
-#include <climits>
+#include <cmath>
 #include <stdexcept>
 
 // Candidato: aresta (u, v) com u na árvore e v fora dela
@@ -8,6 +8,11 @@ struct Candidate {
     int u, v;
     int cost;
 };
+
+// Critério guloso: o candidato de menor custo vem primeiro na LC
+static bool by_cost(const Candidate& a, const Candidate& b) {
+    return a.cost < b.cost;
+}
 
 // Coloca o vértice x na árvore e avisa os vizinhos de que x não está mais "fora"
 static void add_to_tree(const Graph& g, int x, std::vector<bool>& in_tree,
@@ -39,36 +44,44 @@ Solution construct_solution(const Graph& g, double alpha, std::mt19937& rng) {
     if (n <= 1) return sol;
     add_to_tree(g, root, in_tree, outside);
 
-    std::vector<Candidate> lc, lrc;
+    std::vector<Candidate> lc;
     while ((int)sol.edges.size() < n - 1) {
-        // 1. LC: todas as arestas que saem da árvore, com o custo de cada uma
-        //    custo = W se u virar ramificação (grau 2 -> 3) + vizinhos de v ainda fora
+        
+        // 1. montar a LC (lista de candidatos)
+        // Candidato = aresta (u, v) com u já na árvore e v ainda fora.
         lc.clear();
-        int c_min = INT_MAX, c_max = INT_MIN;
         for (int u = 0; u < size; u++) {
-            if (!in_tree[u]) continue;
+            if (!in_tree[u]) continue;              // u precisa estar na árvore
+
             for (int v : g.neighbors(u)) {
-                if (in_tree[v]) continue;
-                int cost = (tree_degree[u] == 2 ? W : 0) + outside[v];
+                if (in_tree[v]) continue;           // v precisa estar fora da árvore
+
+                // Custo do candidato = penalidade + desempate
+                //  - penalidade: se u já tem grau 2, ligar v faz u virar ramificação
+                //  - desempate: vértices com poucos vizinhos fora devem entrar antes
+                int penalty  = (tree_degree[u] == 2) ? W : 0;
+                int tiebreak = outside[v];
+                int cost     = penalty + tiebreak;
+
                 lc.push_back({u, v, cost});
-                c_min = std::min(c_min, cost);
-                c_max = std::max(c_max, cost);
             }
         }
-        if (lc.empty()) throw std::runtime_error("Grafo desconexo: não há árvore geradora");
+        if (lc.empty()) throw std::runtime_error("Grafo desconexo");
 
-        // 2. LRC: candidatos com custo <= c_min + alpha * (c_max - c_min)
-        double limit = c_min + alpha * (c_max - c_min);
-        lrc.clear();
-        for (const Candidate& c : lc)
-            if (c.cost <= limit) lrc.push_back(c);
+        // 2. ordenar a LC pelo critério guloso (menor custo primeiro)
+        // stable_sort mantém a ordem original nos empates,
+        // então o guloso (alpha = 0) sempre dá o mesmo resultado.
+        std::stable_sort(lc.begin(), lc.end(), by_cost);
 
-        // 3. Escolha: o guloso pega o primeiro; o randomizado sorteia um da LRC
-        Candidate chosen = lrc[0];
-        if (alpha > 0) {
-            std::uniform_int_distribution<int> pick(0, (int)lrc.size() - 1);
-            chosen = lrc[pick(rng)];
-        }
+        // 3. montar a LRC e sortear (fórmula da aula)
+        //   k = max{1, ceil(alpha * |LC|)}
+        //   LRC = os k primeiros candidatos da LC ordenada
+        //   alpha = 0 -> k = 1 -> pega sempre o melhor (guloso)
+        //   alpha = 1 -> k = |LC| -> qualquer candidato (aleatório)
+        int k = std::max(1, (int)std::ceil(alpha * lc.size()));
+
+        std::uniform_int_distribution<int> sorteio(0, k - 1);   // posição de 0 a k-1
+        Candidate chosen = lc[sorteio(rng)];
 
         // 4. Adiciona a aresta escolhida à árvore
         sol.edges.push_back({chosen.u, chosen.v});
