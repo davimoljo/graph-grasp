@@ -46,7 +46,7 @@ Solution construct_solution(const Graph& g, double alpha, std::mt19937& rng) {
 
     std::vector<Candidate> lc;
     while ((int)sol.edges.size() < n - 1) {
-        
+
         // 1. montar a LC (lista de candidatos)
         // Candidato = aresta (u, v) com u já na árvore e v ainda fora.
         lc.clear();
@@ -56,12 +56,12 @@ Solution construct_solution(const Graph& g, double alpha, std::mt19937& rng) {
             for (int v : g.neighbors(u)) {
                 if (in_tree[v]) continue;           // v precisa estar fora da árvore
 
-                // Custo do candidato = penalidade + desempate
-                //  - penalidade: se u já tem grau 2, ligar v faz u virar ramificação
-                //  - desempate: vértices com poucos vizinhos fora devem entrar antes
-                int penalty  = (tree_degree[u] == 2) ? W : 0;
-                int tiebreak = outside[v];
-                int cost     = penalty + tiebreak;
+                // Custo do candidato = penalidade por ramificar + vizinhos fora
+                //  - branch_penalty: se u já tem grau 2, ligar v faz u virar ramificação
+                //  - outside_neighbors: prefere v com poucos vizinhos ainda fora da árvore
+                int branch_penalty  = (tree_degree[u] == 2) ? W : 0;
+                int outside_neighbors = outside[v];
+                int cost     = branch_penalty + outside_neighbors;
 
                 lc.push_back({u, v, cost});
             }
