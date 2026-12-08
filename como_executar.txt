@@ -22,7 +22,7 @@ b) Algoritmo Guloso Randomizado:
   ./bin/graph-grasp -i instances/testes/t5_triangulo_pendentes.txt -m randomized -a 0.3 -n 30
 
 c) Algoritmo Guloso Randomizado Reativo:
-  ./bin/graph-grasp -i instances/testes/t3_estrela_dupla.txt -m reactive --alphas 0.1,0.2,0.3,0.4,0.5 -b 30 -n 300
+  ./bin/graph-grasp -i instances/testes/t3_estrela_dupla.txt -m reactive --alphas 0.05,0.1,0.2 -b 30 -n 300
 
 3. Parametros disponiveis
 -------------------------
@@ -37,3 +37,8 @@ c) Algoritmo Guloso Randomizado Reativo:
       --tree <arquivo>        Salva a arvore geradora encontrada no formato CS Academy
       --print-tree            Imprime as arestas da arvore no formato CS Academy
   -h, --help                  Exibe a ajuda completa
+
+4. Experimentos
+---------------
+  ./scripts/calibrar_alpha.sh      # escolhe os alphas (gera results/calibracao.csv)
+  ./scripts/rodar_experimentos.sh  # bateria completa (gera results/experimentos.csv)

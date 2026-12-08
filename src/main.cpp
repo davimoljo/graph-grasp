@@ -26,8 +26,8 @@ void print_usage(const std::string& program_name) {
         << "  -i, --input <arquivo>       Caminho para o arquivo de instancia (obrigatorio)\n"
         << "  -o, --output <arquivo.csv>  Caminho para salvar os resultados em CSV\n"
         << "  -m, --method <algoritmo>    greedy | randomized | reactive (padrao: reactive)\n"
-        << "  -a, --alpha <valor>         Alpha do randomized [0.0, 1.0] (padrao: 0.2)\n"
-        << "      --alphas <a1,a2,...>    Lista de alphas do reactive (padrao: 0.1,0.2,0.3,0.4,0.5)\n"
+        << "  -a, --alpha <valor>         Alpha do randomized [0.0, 1.0] (padrao: 0.1)\n"
+        << "      --alphas <a1,a2,...>    Lista de alphas do reactive (padrao: 0.05,0.1,0.2)\n"
         << "  -b, --block-size <n>        Tamanho do bloco do reactive (padrao: 30)\n"
         << "  -n, --iterations <n>        Numero de iteracoes (padrao: 30 randomized, 300 reactive)\n"
         << "  -s, --seed <n>              Semente para geracao aleatoria (padrao: data/hora atual)\n"
@@ -132,7 +132,7 @@ Graph load_graph(const std::string& path) {
     if (!(file >> n_vertices >> n_edges) || n_vertices <= 0) {
         throw std::runtime_error("Cabecalho invalido na instancia: " + path);
     }
-
+    file.ignore(INT_MAX, '\n');   // descarta o resto da linha do cabecalho (ex.: "20 27 0")
     Graph g(n_vertices, n_edges);
     int u = 0;
     int v = 0;
