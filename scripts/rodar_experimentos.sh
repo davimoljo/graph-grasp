@@ -7,7 +7,9 @@
 PASTA="instances/literatura/MBV_Instances"
 SAIDA="results/experimentos.csv"
 
-TAMANHOS="20 40 60 80 100 120 140 160 180 200 250 300 350 400 450 500 600 700 800 900 1000"
+# Só até 500 vértices: é até onde a planilha de referência (Detailed_Results_upto_500.xlsx)
+# tem o valor UB para calcular os desvios.
+TAMANHOS="20 40 60 80 100 120 140 160 180 200 250 300 350 400 450 500"
 ALPHAS="0.05 0.1 0.2"                  # escolhidos na calibração
 SEMENTES="1 2 3 4 5 6 7 8 9 10"        # 10 execuções
 
@@ -20,10 +22,11 @@ for n in $TAMANHOS; do
     if [ -z "$inst" ]; then continue; fi   # tamanho não encontrado: pula
     echo "Rodando $(basename $inst)"
 
-    # a) Guloso: 1 vez (é determinístico, repetir dá sempre o mesmo resultado)
-    ./bin/graph-grasp -i "$inst" -m greedy -o "$SAIDA" > /dev/null
-
     for semente in $SEMENTES; do
+        # a) Guloso: é determinístico (o valor não muda), mas roda 10 vezes
+        #    para ter o tempo médio das 10 execuções
+        ./bin/graph-grasp -i "$inst" -m greedy -o "$SAIDA" > /dev/null
+
         # b) Randomizado: cada alpha, 30 iterações
         for alpha in $ALPHAS; do
             ./bin/graph-grasp -i "$inst" -m randomized -a "$alpha" -n 30 -s "$semente" -o "$SAIDA" > /dev/null

@@ -8,14 +8,22 @@ Implementação em C++ da meta-heurística **GRASP** (*Greedy Randomized Adaptiv
 
 ```text
 graph-grasp/
-├── src/         # Código-fonte (.cpp)
-├── include/     # Arquivos de cabeçalho (.hpp)
-├── tests/       # Testes de integração (.cpp)
-├── instances/   # Instâncias de entrada para testes e experimentos
-├── results/     # Arquivos de saída e logs de execução
-├── docs/        # Documentação do projeto, relatórios e especificações
-├── Makefile     # Script de compilação (Linux e Windows)
-└── README.md    # Documentação principal
+├── include/              # Cabeçalhos (.hpp), na mesma divisão do src/
+├── src/
+│   ├── core/             # Grafo, solução e verificador independente
+│   ├── algorithms/       # Guloso, construtivo (LRC), randomizado e reativo
+│   ├── io/               # Leitura de instâncias, CSV e saída CS Academy
+│   └── main.cpp          # Linha de comando
+├── tests/                # Testes de integração (make test)
+├── instances/
+│   ├── testes/           # Instâncias pequenas com ótimo calculado à mão (OTIMOS.md)
+│   └── literatura/       # Instâncias de Carrabs et al. (2013) e planilha de referência
+├── scripts/              # Calibração do alpha e bateria de experimentos
+├── results/              # CSVs de calibração, experimentos e referências
+├── docs/                 # Relatório
+├── Makefile              # Compilação (Linux e Windows)
+├── como_executar.txt     # Como executar cada algoritmo (exigido na especificação)
+└── README.md
 ```
 
 ---
@@ -70,37 +78,41 @@ O executável será gerado em:
 
 ## Execução
 
-### Estado atual (teste inicial)
-
-No momento, o ponto de entrada em `src/main.cpp` realiza a leitura interativa de um arquivo de instância e carrega o grafo:
-
-**Linux:**
 ```bash
-./bin/graph-grasp
+./bin/graph-grasp -i <instancia> -m <greedy|randomized|reactive> [OPCOES]
 ```
 
-**Windows:**
-```cmd
-.\bin\graph-grasp.exe
-```
-
-### Interface CLI planejada
-
-Quando a leitura de instâncias e o algoritmo GRASP forem implementados, a execução seguirá o formato:
+Exemplos:
 
 ```bash
-./bin/graph-grasp -i <instancia> [OPCOES]
+./bin/graph-grasp -i instances/testes/t1_armadilha.txt -m greedy
+./bin/graph-grasp -i instances/testes/t5_triangulo_pendentes.txt -m randomized -a 0.3 -n 30
+./bin/graph-grasp -i instances/testes/t3_estrela_dupla.txt -m reactive --alphas 0.05,0.1,0.2 -b 30 -n 300
 ```
 
-| Opção                | Descrição                                                      |
-| -------------------- | -------------------------------------------------------------- |
-| `-i, --input`        | Caminho para o arquivo de instância *(obrigatório)*            |
-| `-o, --output`       | Caminho para salvar os resultados (CSV)                        |
-| `-m, --method`       | Algoritmo: `greedy`, `randomized` ou `reactive`                |
-| `-a, --alpha`        | Parâmetro $\alpha$ do randomizado `[0.0, 1.0]` *(padrão: `0.2`)* |
-| `--alphas`           | Lista de $\alpha$s do reativo (ex.: `0.1,0.2,0.3,0.4,0.5`)     |
-| `-b, --block-size`   | Tamanho do bloco do reativo *(30 a 50, padrão: `30`)*          |
-| `-n, --iterations`   | Número máximo de iterações *(padrão: `100`)*                   |
-| `-s, --seed`         | Semente para geração aleatória *(padrão: data/hora atual)*     |
-| `-v, --version`      | Exibe a versão do programa                                     |
-| `-h, --help`         | Exibe a mensagem de ajuda                                      |
+| Opção                | Descrição                                                          |
+| -------------------- | ------------------------------------------------------------------ |
+| `-i, --input`        | Caminho para o arquivo de instância *(obrigatório)*                |
+| `-m, --method`       | `greedy`, `randomized` ou `reactive` *(padrão: `reactive`)*        |
+| `-a, --alpha`        | $lpha$ do randomizado, em `[0.0, 1.0]` *(padrão: `0.1`)*         |
+| `--alphas`           | Lista de $lpha$s do reativo *(padrão: `0.05,0.1,0.2`)*           |
+| `-b, --block-size`   | Tamanho do bloco do reativo *(padrão: `30`)*                       |
+| `-n, --iterations`   | Número de iterações *(padrão: `30` randomizado, `300` reativo)*    |
+| `-s, --seed`         | Semente *(padrão: data/hora atual; é impressa na saída)*           |
+| `-o, --output`       | Acrescenta uma linha com os dados da execução em um CSV            |
+| `--tree`             | Salva a árvore no formato do CS Academy                            |
+| `--print-tree`       | Imprime a árvore no formato do CS Academy                          |
+| `-v, --version`      | Exibe a versão do programa                                         |
+| `-h, --help`         | Exibe a mensagem de ajuda                                          |
+
+Toda solução passa pelo verificador independente (`src/core/verifier.cpp`) antes de ser impressa.
+
+### Experimentos
+
+```bash
+./scripts/calibrar_alpha.sh      # calibra o alpha (results/calibracao.csv)
+./scripts/rodar_experimentos.sh  # bateria completa (results/experimentos.csv)
+```
+
+Os valores de referência da literatura (Carrabs et al., 2013) das instâncias usadas estão em `results/referencias.csv`.
+Veja também `como_executar.txt`.

@@ -1,10 +1,8 @@
 #pragma once
 #include <ostream>
 #include <string>
-#include <utility>
 #include <vector>
-
-using Edge = std::pair<int, int>;
+#include "core/solution.hpp"   // define Edge
 
 // Escreve as arestas da árvore, uma por linha ("u v"), no formato do CS Academy
 void print_csacademy(const std::vector<Edge>& tree, std::ostream& out);

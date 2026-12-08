@@ -1,15 +1,15 @@
-// Testes de integração: guloso e guloso randomizado nas instâncias pequenas.
+// Testes de integração: guloso, guloso randomizado e reativo nas instâncias pequenas.
 // Rodar com:  make test
 //
 // Toda solução gerada precisa:
 //   1. ser uma árvore geradora válida;
 //   2. ter o nº de ramificações informado correto;
 //   3. nunca ser melhor que o ótimo conhecido (isso seria bug).
+// Além disso, o guloso precisa atingir o ótimo calculado à mão (OTIMOS.md).
 
 #include <algorithm>
-#include <climits>
-#include <fstream>
 #include <iostream>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -18,21 +18,7 @@
 #include "algorithms/randomized_greedy.hpp"
 #include "algorithms/reactive_greedy.hpp"
 #include "core/verifier.hpp"
-
-// Lê a instância: 1ª linha "n m", depois "u v peso" (o peso é ignorado)
-Graph load_instance(const std::string& path) {
-    std::ifstream file(path);
-    int n, m;
-    file >> n >> m;
-    file.ignore(INT_MAX, '\n');
-    Graph g(n, m);
-    int u, v;
-    while (file >> u >> v) {
-        g.add_edge(u, v);
-        file.ignore(INT_MAX, '\n');
-    }
-    return g;
-}
+#include "io/instance_reader.hpp"   // o mesmo leitor usado pelo programa principal
 
 int main() {
     struct Test { std::string file; int optimum; };
@@ -47,13 +33,26 @@ int main() {
     int total = 0, failures = 0;
 
     for (const Test& t : tests) {
-        Graph g = load_instance(t.file);
+        Graph g(0, 0);
+        try {
+            g = load_graph(t.file);
+        } catch (const std::exception& e) {   // rode o make test na raiz do repositório
+            std::cerr << e.what() << "\n";
+            return 1;
+        }
 
-        // Guloso (alpha = 0)
+        // Guloso (alpha = 0): nessas instâncias tem que achar o ótimo
         Solution greedy_sol = greedy(g);
         total++;
-        if (!verify_solution(g, greedy_sol) || greedy_sol.branches < t.optimum) failures++;
+        if (!verify_solution(g, greedy_sol) || greedy_sol.branches != t.optimum) failures++;
         int best = greedy_sol.branches;
+
+        // Guloso randomizado (função completa): melhor verificado e média >= melhor
+        std::mt19937 r_rand(7);
+        RandomizedResult rand_res = randomized_greedy(g, 0.1, 30, r_rand);
+        total++;
+        if (!verify_solution(g, rand_res.best) || rand_res.best.branches < t.optimum ||
+            rand_res.average < rand_res.best.branches) failures++;
 
         // Guloso randomizado: 3 alphas x 10 sementes x 30 iterações, todas verificadas
         for (double alpha : alphas)

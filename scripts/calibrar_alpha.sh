@@ -7,7 +7,9 @@
 PASTA="instances/literatura/MBV_Instances/Spd_Inst_Rid_Final2"
 SAIDA="results/calibracao.csv"
 
-INSTANCIAS="Spd_RF2_20_27_211 Spd_RF2_60_71_1011 Spd_RF2_100_174_1979 Spd_RF2_200_222_3811 Spd_RF2_300_326_4211 Spd_RF2_500_534_5011"
+# Instâncias diferentes das usadas em rodar_experimentos.sh,
+# para não escolher o alpha olhando as mesmas instâncias do teste.
+INSTANCIAS="Spd_RF2_20_27_219 Spd_RF2_60_71_1011 Spd_RF2_100_174_1979 Spd_RF2_200_222_3819 Spd_RF2_300_326_4219 Spd_RF2_500_534_5019"
 ALPHAS="0.01 0.02 0.05 0.1 0.2 0.3"
 SEMENTES="1 2 3 4 5"
 
