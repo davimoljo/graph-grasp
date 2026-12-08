@@ -168,7 +168,7 @@ int main(int argc, char* argv[]) {
         auto start = std::chrono::steady_clock::now();
 
         if (cfg.method == "greedy") {
-            best = greedy(g);
+            best = deterministic_greedy(g);
             reg.algoritmo = "Guloso";
         } else if (cfg.method == "randomized") {
             RandomizedResult res = randomized_greedy(g, cfg.alpha, cfg.max_iterations, rng);
