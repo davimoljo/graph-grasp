@@ -1,0 +1,39 @@
+DCC059 - Teoria dos Grafos (Trabalho 2)
+Problema: Arvore Geradora com Minimo de Vertices de Ramificacao
+
+1. Compilacao (Linux)
+---------------------
+Na raiz do repositorio, execute:
+  make
+
+O executavel sera gerado em ./bin/graph-grasp.
+Para rodar os testes de integracao:
+  make test
+
+2. Execucao dos algoritmos
+--------------------------
+Formato geral:
+  ./bin/graph-grasp -i <caminho_instancia> -m <algoritmo> [OPCOES]
+
+a) Algoritmo Guloso:
+  ./bin/graph-grasp -i instances/testes/t1_armadilha.txt -m greedy
+
+b) Algoritmo Guloso Randomizado:
+  ./bin/graph-grasp -i instances/testes/t5_triangulo_pendentes.txt -m randomized -a 0.3 -n 30
+
+c) Algoritmo Guloso Randomizado Reativo:
+  ./bin/graph-grasp -i instances/testes/t3_estrela_dupla.txt -m reactive --alphas 0.1,0.2,0.3,0.4,0.5 -b 30 -n 300
+
+3. Parametros disponiveis
+-------------------------
+  -i, --input <arquivo>       Caminho para o arquivo de instancia (obrigatorio)
+  -m, --method <algoritmo>    greedy | randomized | reactive (padrao: reactive)
+  -a, --alpha <valor>         Valor de alpha para o randomized [0.0, 1.0] (padrao: 0.2)
+      --alphas <a1,a2,...>    Lista de alphas para o reactive (padrao: 0.1,0.2,0.3,0.4,0.5)
+  -b, --block-size <n>        Tamanho do bloco para atualizacao no reactive (padrao: 30)
+  -n, --iterations <n>        Numero de iteracoes (padrao: 30 randomized, 300 reactive)
+  -s, --seed <n>              Semente de randomizacao (opcional; padrao: data/hora atual)
+  -o, --output <arquivo.csv>  Salva os dados da execucao em arquivo CSV
+      --tree <arquivo>        Salva a arvore geradora encontrada no formato CS Academy
+      --print-tree            Imprime as arestas da arvore no formato CS Academy
+  -h, --help                  Exibe a ajuda completa
