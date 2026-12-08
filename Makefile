@@ -22,7 +22,7 @@ BUILD_DIR := build
 BIN_DIR   := bin
 TARGET    := $(BIN_DIR)/graph-grasp$(EXE_EXT)
 
-SRCS := $(wildcard $(SRC_DIR)/*.cpp)
+SRCS := $(wildcard $(SRC_DIR)/*.cpp $(SRC_DIR)/*/*.cpp)
 OBJS := $(patsubst $(SRC_DIR)/%.cpp,$(BUILD_DIR)/%.o,$(SRCS))
 DEPS := $(OBJS:.o=.d)
 
@@ -36,7 +36,8 @@ debug: clean $(TARGET)
 $(TARGET): $(OBJS) | $(BIN_DIR)
 	$(CXX) $(CXXFLAGS) $^ -o $@ $(LDFLAGS)
 
-$(BUILD_DIR)/%.o: $(SRC_DIR)/%.cpp | $(BUILD_DIR)
+$(BUILD_DIR)/%.o: $(SRC_DIR)/%.cpp
+	@$(call MKDIR,$(dir $@))
 	$(CXX) $(CXXFLAGS) -MMD -MP -c $< -o $@
 
 $(BIN_DIR):
@@ -62,5 +63,6 @@ help:
 	@echo "  make debug    - Compila com simbolos de depuracao (-g)"
 	@echo "  make clean    - Remove arquivos de build e binario"
 	@echo "  make rebuild  - Limpa e recompila o projeto"
+	@echo "  make test     - Compila e executa os testes de integracao"
 
 -include $(DEPS)

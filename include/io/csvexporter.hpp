@@ -13,29 +13,6 @@
 #include <stdexcept>
 #include <string>
 
-/* -- PARA USO DO CSVEXPORTER -- comentário explicativo (apagar antes da entrega final)
-Para utilizar o CSVExporter, você precisa incluir este arquivo de cabeçalho e criar uma instância da classe CSVExporter, 
-passando o caminho do arquivo CSV como argumento.
-
-    Ao final da execução, preenche o registro:
-
-RegistroExecucao reg_reativo;
-reg_reativo.instancia = caminho_instancia;
-reg_reativo.algoritmo = "GRASP_Reativo";
-reg_reativo.melhor_alpha = melhor_alpha_encontrado;
-reg_reativo.iteracoes = max_iteracoes;
-reg_reativo.tamanho_bloco = tamanho_bloco;
-reg_reativo.semente = semente;
-reg_reativo.tempo_segundos = tempo_decorrido;
-reg_reativo.melhor_solucao = melhor_custo;
-reg_reativo.media_solucoes = soma_custos / static_cast<double>(max_iteracoes);
-
-    E chame a função registrar() para salvar os dados no arquivo CSV:
-
-exporter.registrar(reg_reativo);
-
-*/
-
 struct RegistroExecucao {
     std::string instancia;
     std::string algoritmo;

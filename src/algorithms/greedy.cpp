@@ -1,4 +1,4 @@
-#include "greedy.hpp"
+#include "algorithms/greedy.hpp"
 #include <algorithm>
 #include <limits>
 #include <stdexcept>
@@ -70,4 +70,8 @@ Solution deterministic_greedy(const Graph& g) {
     }
 
     return sol;
+}
+
+Solution greedy(const Graph& g) {
+    return deterministic_greedy(g);
 }

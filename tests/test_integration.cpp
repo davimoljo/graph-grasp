@@ -5,19 +5,19 @@
 //   1. ser uma árvore geradora válida;
 //   2. ter o nº de ramificações informado correto;
 //   3. nunca ser melhor que o ótimo conhecido (isso seria bug).
-//
-// OBS: `is_valid` é uma checagem simples só para os testes.
-// Quando o verificador oficial do grupo estiver na main, troque pela função dele.
 
 #include <algorithm>
 #include <climits>
 #include <fstream>
 #include <iostream>
-#include <queue>
 #include <string>
 #include <vector>
 
-#include "constructive.hpp"
+#include "algorithms/constructive.hpp"
+#include "algorithms/greedy.hpp"
+#include "algorithms/randomized_greedy.hpp"
+#include "algorithms/reactive_greedy.hpp"
+#include "core/verifier.hpp"
 
 // Lê a instância: 1ª linha "n m", depois "u v peso" (o peso é ignorado)
 Graph load_instance(const std::string& path) {
@@ -31,45 +31,6 @@ Graph load_instance(const std::string& path) {
         file.ignore(INT_MAX, '\n');
     }
     return g;
-}
-
-bool is_valid(const Graph& g, const Solution& s) {
-    const int n = g.num_vertices();
-
-    // 1. Uma árvore com n vértices tem n - 1 arestas
-    if ((int)s.edges.size() != n - 1) return false;
-
-    // 2. Toda aresta da solução existe no grafo
-    std::vector<std::vector<int>> tree(n + 1);
-    for (auto [u, v] : s.edges) {
-        const auto& viz = g.neighbors(u);
-        if (std::find(viz.begin(), viz.end(), v) == viz.end()) return false;
-        tree[u].push_back(v);
-        tree[v].push_back(u);
-    }
-
-    // 3. É conexa: uma BFS a partir de um vértice alcança os n
-    //    (com n - 1 arestas e conexa, é uma árvore)
-    if (n > 1) {
-        std::vector<bool> visited(n + 1, false);
-        std::queue<int> q;
-        int start = s.edges[0].first, reached = 1;
-        q.push(start);
-        visited[start] = true;
-        while (!q.empty()) {
-            int x = q.front();
-            q.pop();
-            for (int w : tree[x])
-                if (!visited[w]) { visited[w] = true; reached++; q.push(w); }
-        }
-        if (reached != n) return false;
-    }
-
-    // 4. O nº de ramificações informado está certo
-    int branches = 0;
-    for (int v = 0; v <= n; v++)
-        if (tree[v].size() > 2) branches++;
-    return branches == s.branches;
 }
 
 int main() {
@@ -88,11 +49,10 @@ int main() {
         Graph g = load_instance(t.file);
 
         // Guloso (alpha = 0)
-        std::mt19937 rng(0);
-        Solution greedy = construct_solution(g, 0.0, rng);
+        Solution greedy_sol = greedy(g);
         total++;
-        if (!is_valid(g, greedy) || greedy.branches < t.optimum) failures++;
-        int best = greedy.branches;
+        if (!verify_solution(g, greedy_sol) || greedy_sol.branches < t.optimum) failures++;
+        int best = greedy_sol.branches;
 
         // Guloso randomizado: 3 alphas x 10 sementes x 30 iterações, todas verificadas
         for (double alpha : alphas)
@@ -101,13 +61,21 @@ int main() {
                 for (int it = 0; it < 30; it++) {
                     Solution s = construct_solution(g, alpha, r);
                     total++;
-                    if (!is_valid(g, s) || s.branches < t.optimum) failures++;
+                    if (!verify_solution(g, s) || s.branches < t.optimum) failures++;
                     best = std::min(best, s.branches);
                 }
             }
 
-        std::cout << t.file << "  guloso = " << greedy.branches
+        // Guloso randomizado reativo: 5 alphas, 300 iterações, bloco 30
+        std::mt19937 r_react(42);
+        ReactiveResult react = reactive_greedy(g, {0.1, 0.2, 0.3, 0.4, 0.5}, 300, 30, r_react);
+        total++;
+        if (!verify_solution(g, react.best) || react.best.branches < t.optimum) failures++;
+
+        std::cout << t.file << "  guloso = " << greedy_sol.branches
                   << "  melhor randomizado = " << best
+                  << "  reativo = " << react.best.branches
+                  << " (alpha=" << react.best_alpha << ")"
                   << "  ótimo = " << t.optimum << "\n";
     }
 
