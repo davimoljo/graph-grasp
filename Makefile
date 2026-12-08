@@ -62,5 +62,6 @@ help:
 	@echo "  make debug    - Compila com simbolos de depuracao (-g)"
 	@echo "  make clean    - Remove arquivos de build e binario"
 	@echo "  make rebuild  - Limpa e recompila o projeto"
+	@echo "  make test     - Compila e executa os testes de integracao"
 
 -include $(DEPS)
