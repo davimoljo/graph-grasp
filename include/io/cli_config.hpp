@@ -10,8 +10,8 @@ struct GraspConfig {
     std::string output_path;
     std::string tree_output_path;
     std::string method = "reactive";   // greedy | randomized | reactive
-    double alpha = 0.2;
-    std::vector<double> alphas = {0.1, 0.2, 0.3, 0.4, 0.5};
+    double alpha = 0.1;
+    std::vector<double> alphas = {0.05, 0.1, 0.2};
     int max_iterations = -1;           // -1 = padrão do método (30 ou 300)
     int block_size = 30;
     uint64_t seed = 0;

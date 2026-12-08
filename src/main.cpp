@@ -3,14 +3,13 @@
 #include "algorithms/reactive_greedy.hpp"
 #include "core/graph.hpp"
 #include "core/verifier.hpp"
+#include "io/cli_config.hpp"
 #include "io/csvexporter.hpp"
-#include "io/grasp.hpp"
+#include "io/instance_reader.hpp"
 #include "io/visualization.hpp"
 
 #include <chrono>
-#include <climits>
 #include <cstdint>
-#include <fstream>
 #include <iomanip>
 #include <iostream>
 #include <random>
@@ -26,8 +25,8 @@ void print_usage(const std::string& program_name) {
         << "  -i, --input <arquivo>       Caminho para o arquivo de instancia (obrigatorio)\n"
         << "  -o, --output <arquivo.csv>  Caminho para salvar os resultados em CSV\n"
         << "  -m, --method <algoritmo>    greedy | randomized | reactive (padrao: reactive)\n"
-        << "  -a, --alpha <valor>         Alpha do randomized [0.0, 1.0] (padrao: 0.2)\n"
-        << "      --alphas <a1,a2,...>    Lista de alphas do reactive (padrao: 0.1,0.2,0.3,0.4,0.5)\n"
+        << "  -a, --alpha <valor>         Alpha do randomized [0.0, 1.0] (padrao: 0.1)\n"
+        << "      --alphas <a1,a2,...>    Lista de alphas do reactive (padrao: 0.05,0.1,0.2)\n"
         << "  -b, --block-size <n>        Tamanho do bloco do reactive (padrao: 30)\n"
         << "  -n, --iterations <n>        Numero de iteracoes (padrao: 30 randomized, 300 reactive)\n"
         << "  -s, --seed <n>              Semente para geracao aleatoria (padrao: data/hora atual)\n"
@@ -121,28 +120,6 @@ bool parse_args(int argc, char* argv[], GraspConfig& cfg, bool& should_exit) {
     return true;
 }
 
-Graph load_graph(const std::string& path) {
-    std::ifstream file(path);
-    if (!file.is_open()) {
-        throw std::runtime_error("Nao foi possivel abrir a instancia: " + path);
-    }
-
-    int n_vertices = 0;
-    int n_edges = 0;
-    if (!(file >> n_vertices >> n_edges) || n_vertices <= 0) {
-        throw std::runtime_error("Cabecalho invalido na instancia: " + path);
-    }
-
-    Graph g(n_vertices, n_edges);
-    int u = 0;
-    int v = 0;
-    while (file >> u >> v) {
-        file.ignore(INT_MAX, '\n');
-        g.add_edge(u, v);
-    }
-    return g;
-}
-
 }   // namespace
 
 int main(int argc, char* argv[]) {
@@ -188,6 +165,12 @@ int main(int argc, char* argv[]) {
             reg.tamanho_bloco = cfg.block_size;
             reg.semente = cfg.seed;
             reg.media_solucoes = res.average;
+
+            // grava a lista de alphas no CSV separada por ';' (a ',' separa as colunas)
+            std::ostringstream lista;
+            for (size_t i = 0; i < cfg.alphas.size(); i++)
+                lista << (i > 0 ? ";" : "") << cfg.alphas[i];
+            reg.alphas_reativo = lista.str();
         }
 
         auto end = std::chrono::steady_clock::now();

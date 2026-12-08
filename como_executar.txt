@@ -22,18 +22,37 @@ b) Algoritmo Guloso Randomizado:
   ./bin/graph-grasp -i instances/testes/t5_triangulo_pendentes.txt -m randomized -a 0.3 -n 30
 
 c) Algoritmo Guloso Randomizado Reativo:
-  ./bin/graph-grasp -i instances/testes/t3_estrela_dupla.txt -m reactive --alphas 0.1,0.2,0.3,0.4,0.5 -b 30 -n 300
+  ./bin/graph-grasp -i instances/testes/t3_estrela_dupla.txt -m reactive --alphas 0.05,0.1,0.2 -b 30 -n 300
 
 3. Parametros disponiveis
 -------------------------
   -i, --input <arquivo>       Caminho para o arquivo de instancia (obrigatorio)
   -m, --method <algoritmo>    greedy | randomized | reactive (padrao: reactive)
-  -a, --alpha <valor>         Valor de alpha para o randomized [0.0, 1.0] (padrao: 0.2)
-      --alphas <a1,a2,...>    Lista de alphas para o reactive (padrao: 0.1,0.2,0.3,0.4,0.5)
+  -a, --alpha <valor>         Valor de alpha para o randomized [0.0, 1.0] (padrao: 0.1)
+      --alphas <a1,a2,...>    Lista de alphas para o reactive (padrao: 0.05,0.1,0.2)
   -b, --block-size <n>        Tamanho do bloco para atualizacao no reactive (padrao: 30)
   -n, --iterations <n>        Numero de iteracoes (padrao: 30 randomized, 300 reactive)
   -s, --seed <n>              Semente de randomizacao (opcional; padrao: data/hora atual)
-  -o, --output <arquivo.csv>  Salva os dados da execucao em arquivo CSV
+  -o, --output <arquivo.csv>  Acrescenta uma linha com os dados da execucao no CSV
+                              (cria o arquivo e o cabecalho se ainda nao existir)
       --tree <arquivo>        Salva a arvore geradora encontrada no formato CS Academy
       --print-tree            Imprime as arestas da arvore no formato CS Academy
+  -v, --version               Exibe a versao do programa
   -h, --help                  Exibe a ajuda completa
+
+Observacoes:
+  - O guloso e deterministico: ignora -a, -n e -s.
+  - O reativo atualiza as probabilidades a cada bloco com
+    q_i = ((F(S*) + 1) / (M_i + 1))^delta, com delta = 10 fixo no codigo.
+  - Toda solucao passa pelo verificador; se for reprovada, o programa sai com codigo 2.
+
+4. Experimentos
+---------------
+Compile antes (make). Na raiz do repositorio:
+  ./scripts/calibrar_alpha.sh      # escolhe os alphas (gera results/calibracao.csv)
+  ./scripts/rodar_experimentos.sh  # bateria completa (gera results/experimentos.csv)
+
+Os dois scripts apagam e recriam o CSV de saida.
+A bateria usa uma instancia de cada tamanho, de 20 a 500 vertices: e ate onde a
+planilha de referencia (Detailed_Results_upto_500.xlsx) tem a melhor solucao conhecida.
+Os valores de referencia das instancias usadas estao em results/referencias.csv.

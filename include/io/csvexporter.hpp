@@ -24,6 +24,7 @@ struct RegistroExecucao {
     double tempo_segundos = 0.0;
     int melhor_solucao = 0;
     std::optional<double> media_solucoes = std::nullopt;
+    std::string alphas_reativo;   // lista de alphas do reativo (ex.: "0.05;0.1;0.2")
 };
 
 class CSVExporter {
@@ -67,7 +68,8 @@ public:
 
         if (escrever_cabecalho) {
             arquivo << "data_hora,instancia,algoritmo,alpha,melhor_alpha,iteracoes,"
-                       "tamanho_bloco,semente,tempo_segundos,melhor_solucao,media_solucoes\n";
+                       "tamanho_bloco,semente,tempo_segundos,melhor_solucao,media_solucoes,"
+                       "alphas_reativo\n";
         }
 
         std::string nome_instancia = fs::path(reg.instancia).filename().string();
@@ -107,6 +109,7 @@ public:
         if (reg.media_solucoes.has_value()) {
             arquivo << std::fixed << std::setprecision(4) << reg.media_solucoes.value();
         }
+        arquivo << ',' << reg.alphas_reativo;   // vazio no guloso e no randomizado
 
         arquivo << '\n';
     }

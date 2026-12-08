@@ -24,9 +24,11 @@ core
 vgcore.*
 callgrind.out.*
 
-# Generated results (keep directory structure)
+# Resultados: versiona só os CSVs (calibração, experimentos e referências)
 results/*
 !results/.gitkeep
+!results/*.csv
+
 
 # Editor and IDE files
 .vscode/
