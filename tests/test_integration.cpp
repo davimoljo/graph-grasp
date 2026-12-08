@@ -24,6 +24,7 @@ Graph load_instance(const std::string& path) {
     std::ifstream file(path);
     int n, m;
     file >> n >> m;
+    file.ignore(INT_MAX, '\n');
     Graph g(n, m);
     int u, v;
     while (file >> u >> v) {
