@@ -29,8 +29,6 @@ results/*
 !results/.gitkeep
 !results/*.csv
 
-# PDFs da professora (ficam só na máquina local)
-DCC059_*.pdf
 
 # Editor and IDE files
 .vscode/
