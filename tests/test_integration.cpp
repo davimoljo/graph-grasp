@@ -16,6 +16,7 @@
 #include "algorithms/constructive.hpp"
 #include "algorithms/greedy.hpp"
 #include "algorithms/randomized_greedy.hpp"
+#include "algorithms/reactive_greedy.hpp"
 #include "core/verifier.hpp"
 
 // Lê a instância: 1ª linha "n m", depois "u v peso" (o peso é ignorado)
@@ -65,8 +66,16 @@ int main() {
                 }
             }
 
+        // Guloso randomizado reativo: 5 alphas, 300 iterações, bloco 30
+        std::mt19937 r_react(42);
+        ReactiveResult react = reactive_greedy(g, {0.1, 0.2, 0.3, 0.4, 0.5}, 300, 30, r_react);
+        total++;
+        if (!verify_solution(g, react.best) || react.best.branches < t.optimum) failures++;
+
         std::cout << t.file << "  guloso = " << greedy_sol.branches
                   << "  melhor randomizado = " << best
+                  << "  reativo = " << react.best.branches
+                  << " (alpha=" << react.best_alpha << ")"
                   << "  ótimo = " << t.optimum << "\n";
     }
 
