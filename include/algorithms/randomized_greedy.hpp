@@ -1,7 +1,7 @@
 #pragma once
 #include <random>
-#include "graph.hpp"
-#include "solution.hpp"
+#include "core/graph.hpp"
+#include "core/solution.hpp"
 
 // Resultado do guloso randomizado
 struct RandomizedResult {

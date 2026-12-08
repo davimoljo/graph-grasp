@@ -1,4 +1,4 @@
-#include "visualization.hpp"
+#include "io/visualization.hpp"
 #include <fstream>
 
 void print_csacademy(const std::vector<Edge>& tree, std::ostream& out) {

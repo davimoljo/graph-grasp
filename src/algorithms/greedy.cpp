@@ -1,5 +1,5 @@
-#include "greedy.hpp"
-#include "constructive.hpp"
+#include "algorithms/greedy.hpp"
+#include "algorithms/constructive.hpp"
 #include <random>
 
 Solution greedy(const Graph& g) {

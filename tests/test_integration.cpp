@@ -13,10 +13,10 @@
 #include <string>
 #include <vector>
 
-#include "constructive.hpp"
-#include "greedy.hpp"
-#include "randomized_greedy.hpp"
-#include "verifier.hpp"
+#include "algorithms/constructive.hpp"
+#include "algorithms/greedy.hpp"
+#include "algorithms/randomized_greedy.hpp"
+#include "core/verifier.hpp"
 
 // Lê a instância: 1ª linha "n m", depois "u v peso" (o peso é ignorado)
 Graph load_instance(const std::string& path) {

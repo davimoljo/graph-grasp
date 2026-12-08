@@ -1,6 +1,6 @@
 #pragma once
 #include <vector>
-#include "visualization.hpp"   // define Edge = std::pair<int, int>
+#include "io/visualization.hpp"   // define Edge = std::pair<int, int>
 
 // Uma árvore geradora e o seu valor (nº de ramificações)
 struct Solution {

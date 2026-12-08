@@ -1,5 +1,5 @@
-#include "randomized_greedy.hpp"
-#include "constructive.hpp"
+#include "algorithms/randomized_greedy.hpp"
+#include "algorithms/constructive.hpp"
 
 RandomizedResult randomized_greedy(const Graph& g, double alpha, int iterations,
                                    std::mt19937& rng) {

@@ -1,4 +1,4 @@
-#include "../include/graph.hpp"
+#include "core/graph.hpp"
 #include <vector>
 
 Graph::Graph(int v, int e) : n_vertices(v), n_edges(e) {

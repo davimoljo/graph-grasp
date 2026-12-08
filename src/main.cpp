@@ -1,4 +1,4 @@
-#include "../include/graph.hpp"
+#include "core/graph.hpp"
 
 #include <filesystem>
 #include <iostream>

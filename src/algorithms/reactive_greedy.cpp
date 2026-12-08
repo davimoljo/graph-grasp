@@ -1,5 +1,5 @@
-#include "reactive_greedy.hpp"
-#include "constructive.hpp"
+#include "algorithms/reactive_greedy.hpp"
+#include "algorithms/constructive.hpp"
 #include <stdexcept>
 
 ReactiveResult reactive_greedy(const Graph& g, const std::vector<double>& alphas,

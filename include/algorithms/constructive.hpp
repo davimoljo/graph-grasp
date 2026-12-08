@@ -1,7 +1,7 @@
 #pragma once
 #include <random>
-#include "graph.hpp"
-#include "solution.hpp"
+#include "core/graph.hpp"
+#include "core/solution.hpp"
 
 // Constrói uma árvore geradora usando LRC por valor.
 // Com alpha = 0.0, comporta-se como guloso puro.

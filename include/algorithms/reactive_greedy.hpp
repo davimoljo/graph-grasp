@@ -1,8 +1,8 @@
 #pragma once
 #include <random>
 #include <vector>
-#include "graph.hpp"
-#include "solution.hpp"
+#include "core/graph.hpp"
+#include "core/solution.hpp"
 
 // Resultado do guloso randomizado reativo
 struct ReactiveResult {
