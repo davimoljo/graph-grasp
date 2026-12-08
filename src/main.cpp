@@ -16,7 +16,10 @@ namespace colors {
 }
 
 int main() {
-    fs::path path = "../instances/";
+    fs::path path = "instances/";
+    if (!fs::exists(path) && fs::exists("../instances/")) {
+        path = "../instances/";
+    }
 
     if(!fs::exists(path)) {
         std::cerr << "Arquivo não encontrado" << std::endl;
@@ -58,7 +61,7 @@ int main() {
     int v, u; 
     // A instância vem com 3 valores por linha, mas só os dois primeiros são utilizados
     while(file >> v >> u) {
-        std::cout << v << " " << v << std::endl;
+        std::cout << v << " " << u << std::endl;
         file.ignore(INT_MAX, '\n');
         g.add_edge(v, u);
     }
