@@ -1,36 +1,51 @@
 <div align="center">
 
-# graph-grasp
+# 🌳 graph-grasp
 
-**Spanning trees with as few branch vertices as possible, in C++17**
+**Greedy, randomized and reactive heuristics for spanning trees with as few branch vertices as possible, written in C++17.**
 
-![C++17](https://img.shields.io/badge/C%2B%2B-17-00599C?style=flat-square&logo=cplusplus&logoColor=white)
-![Build](https://img.shields.io/badge/build-make-555555?style=flat-square)
-![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20Windows-555555?style=flat-square)
+<a href="README.md"><img src="https://img.shields.io/badge/Read%20in-English-1F6FEB?style=for-the-badge" alt="Read in English"></a>
+<a href="README.pt-BR.md"><img src="https://img.shields.io/badge/Ler%20em-Portugu%C3%AAs-2DA44E?style=for-the-badge" alt="Ler em Português"></a>
 
-[![Leia em Português](https://img.shields.io/badge/Leia_em_Portugu%C3%AAs-009739?style=for-the-badge)](README.pt-BR.md)
+<br/><br/>
+
+<img src="https://img.shields.io/badge/C%2B%2B17-00599C?style=for-the-badge&logo=cplusplus&logoColor=white" alt="C++17">
+<img src="https://img.shields.io/badge/GNU%20Make-A42E2B?style=for-the-badge&logo=gnu&logoColor=white" alt="GNU Make">
+<img src="https://img.shields.io/badge/Linux%20%2F%20WSL-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Linux / WSL">
 
 </div>
 
-## About
+---
 
-Given a connected graph, a spanning tree links all of its vertices without forming cycles. A vertex with degree greater than 2 in that tree is a **branch vertex**. The goal of this project is to find a spanning tree with the **minimum number of branch vertices**.
+## 📖 About
+
+Given a connected graph, a **spanning tree** links all of its vertices without forming cycles. A vertex with degree greater than 2 in that tree is a **branch vertex**. **graph-grasp** looks for the spanning tree with the **fewest branch vertices**.
 
 This matters in optical networks, for example: every point where the signal splits needs special, expensive equipment, so fewer branches mean a cheaper network.
 
-The problem is NP-hard, so graph-grasp looks for good solutions quickly with greedy and randomized heuristics instead of guaranteeing the optimum.
+The problem is **NP-hard**, so instead of guaranteeing the optimum, graph-grasp finds good solutions in a fraction of a second.
 
-### Example
+## ✨ Highlights
 
-Two spanning trees of the same graph (`instances/testes/t1_armadilha.txt`). Dotted lines are edges left out of the tree:
+- 🎯 **Three methods**: greedy, randomized greedy and reactive greedy.
+- 🎚️ **Self-tuning**: the reactive method learns which `alpha` values work best while it runs.
+- ✅ **Independent verifier**: every final solution is checked before being printed.
+- 🔁 **Reproducible**: set a seed and get the same solution again.
+- 📊 **CSV export**: each run can be appended to a file for later analysis.
+- 🎨 **Easy to visualize**: prints the tree ready to paste into the CS Academy graph editor.
+- 📦 **No dependencies**: only the C++ standard library.
+
+## 🔍 Example
+
+Two spanning trees of the same graph. Dotted lines are edges left out of the tree, and the branch vertex is in red:
 
 ```mermaid
-graph LR
-    subgraph good["0 branch vertices"]
+flowchart LR
+    subgraph good["✅ 0 branch vertices"]
         a1((1)) --- a2((2)) --- a3((3)) --- a4((4)) --- a5((5))
         a2 -.- a4
     end
-    subgraph bad["1 branch vertex"]
+    subgraph bad["❌ 1 branch vertex"]
         b1((1)) --- b2((2)) --- b3((3))
         b2 --- b4((4)) --- b5((5))
         b3 -.- b4
@@ -38,39 +53,55 @@ graph LR
     style b2 fill:#e5484d,color:#fff
 ```
 
-## How it works
+## 🧠 How it works
 
-The tree grows one edge at a time, always connecting a vertex inside the tree to one outside it. Each candidate edge gets a cost: a large penalty if it creates a new branch vertex, plus the number of neighbors the new vertex still has outside the tree.
+The tree grows one edge at a time, always connecting a vertex inside the tree to one outside it:
+
+```mermaid
+flowchart TD
+    A["🌱 Start at the vertex with the lowest degree"] --> B["List the edges leaving the tree"]
+    B --> C["Sort them by cost"]
+    C --> D["🎲 Draw one of the best candidates<br/>(<code>alpha</code> sets how many)"]
+    D --> E["Add the edge to the tree"]
+    E --> F{"All vertices<br/>connected?"}
+    F -- No --> B
+    F -- Yes --> G["🌳 Count the branch vertices"]
+```
+
+The **cost** of an edge is a large penalty if it creates a new branch vertex, plus the number of neighbors the new vertex still has outside the tree.
 
 | Method | What it does |
-| --- | --- |
-| `greedy` | Always takes the cheapest edge. Deterministic. |
-| `randomized` | Draws from the best candidates. `alpha` sets how many: 0 is purely greedy, 1 is fully random. Keeps the best of several runs. |
-| `reactive` | Uses several `alpha` values and, after each block of iterations, favors the ones giving better results. |
+|--------|--------------|
+| `greedy` | Always takes the cheapest edge. Deterministic |
+| `randomized` | Draws from the best candidates and keeps the best of several trees. `alpha` = 0 is purely greedy, 1 is fully random |
+| ⭐ `reactive` | Uses several `alpha` values and, after each block of iterations, favors the ones giving better results |
 
-These methods follow the construction phase of **GRASP** (*Greedy Randomized Adaptive Search Procedure*), with no local search step. Every solution goes through an independent verifier before being printed.
+> 💡 These methods follow the construction phase of **GRASP** (*Greedy Randomized Adaptive Search Procedure*), with no local search step.
 
-## Results
+## 📊 Results
 
-Number of branch vertices on some of the benchmark instances (lower is better). The reactive column is the best of 10 runs with 300 iterations each; the time is the average per run.
+Branch vertices on benchmark instances from the literature (lower is better):
 
-| Vertices | Edges | Greedy | Reactive | Literature heuristic | Optimum | Reactive time |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 60 | 107 | 5 | 4 | 5 | 3 | 0.008 s |
-| 100 | 114 | 28 | 26 | 27 | 26 | 0.010 s |
-| 200 | 222 | 59 | 54 | 54 | 51 | 0.036 s |
-| 300 | 326 | 89 | 85 | 85 | 81 | 0.068 s |
-| 400 | 429 | 123 | 117 | 118 | 112 | 0.113 s |
-| 500 | 534 | 151 | 148 | 145 | 141 | 0.162 s |
+| Vertices | Edges | Greedy | ⭐ Reactive | Literature heuristic | Optimum | Reactive time |
+|---:|---:|---:|---:|---:|---:|---:|
+| 60 | 107 | 5 | **4** | 5 | 3 | 0.008 s |
+| 100 | 114 | 28 | **26** | 27 | 26 | 0.010 s |
+| 200 | 222 | 59 | **54** | **54** | 51 | 0.036 s |
+| 300 | 326 | 89 | **85** | **85** | 81 | 0.068 s |
+| 400 | 429 | 123 | **117** | 118 | 112 | 0.113 s |
+| 500 | 534 | 151 | 148 | **145** | 141 | 0.162 s |
 
-Across the 16 instances tested, the reactive method matched or beat the literature heuristic in 10. All the data is in [`results/`](results).
+The reactive method matched or beat the literature heuristic in **10 of the 16** instances tested. Its column shows the best of 10 runs with 300 iterations each, and the time is the average per run. In bold, the best heuristic result. All the data is in [`results/`](results).
 
-## Getting started
+## 🚀 Getting started
 
-### Requirements
+### Prerequisites
 
-- **Linux / WSL:** G++ with C++17 support and GNU Make. On Debian or Ubuntu: `sudo apt install build-essential`
-- **Windows:** MinGW-w64 (G++ and `mingw32-make`), with its `bin/` folder in the `PATH`
+- `g++` with C++17 support
+- `make`
+- Linux, or Windows with **WSL** or **MinGW-w64**
+
+On Debian or Ubuntu: `sudo apt install build-essential`
 
 ### Build
 
@@ -78,14 +109,7 @@ Across the 16 instances tested, the reactive method matched or beat the literatu
 git clone https://github.com/davimoljo/graph-grasp.git
 cd graph-grasp
 make
-```
-
-On Windows with MinGW-w64, use `mingw32-make` instead of `make`. The executable is created at `bin/graph-grasp` (`bin\graph-grasp.exe` on Windows).
-
-To run the integration tests:
-
-```bash
-make test
+make test    # optional: runs the integration tests
 ```
 
 ### Run
@@ -101,68 +125,99 @@ make test
 ./bin/graph-grasp -i instances/testes/t3_estrela_dupla.txt -m reactive --alphas 0.05,0.1,0.2 -b 30 -n 300
 ```
 
-On Windows, replace `./bin/graph-grasp` with `.\bin\graph-grasp.exe`. The program's messages are in Portuguese.
+> 🪟 With MinGW-w64, build with `mingw32-make` and run `.\bin\graph-grasp.exe`.
+
+## 🕹️ Usage
+
+A run on a 100-vertex instance with a fixed seed:
+
+```bash
+./bin/graph-grasp -i instances/literatura/MBV_Instances/Spd_Inst_Rid_Final2/Spd_RF2_100_114_1811.txt -m reactive -s 1
+```
+
+Output (the program's messages are in Portuguese):
+
+```
+Instancia: instances/literatura/MBV_Instances/Spd_Inst_Rid_Final2/Spd_RF2_100_114_1811.txt
+Algoritmo: GRASP_Reativo
+Semente: 1
+Iteracoes: 300
+Melhor alpha: 0.1000
+Tamanho do bloco: 30
+Melhor solucao (ramificacoes): 27
+Media das iteracoes: 28.4633
+Tempo (s): 0.010260
+Verificador: OK
+```
 
 ### Options
 
 | Option | Description | Default |
-| --- | --- | --- |
+|--------|-------------|---------|
 | `-i, --input` | Instance file | required |
 | `-m, --method` | `greedy`, `randomized` or `reactive` | `reactive` |
 | `-a, --alpha` | `alpha` for `randomized`, from 0 to 1 | `0.1` |
 | `--alphas` | List of `alpha` values for `reactive` | `0.05,0.1,0.2` |
 | `-b, --block-size` | Block size for `reactive` | `30` |
 | `-n, --iterations` | Number of iterations | `30` randomized, `300` reactive |
-| `-s, --seed` | Random seed, to reproduce a run | current time |
+| `-s, --seed` | Random seed | current time |
 | `-o, --output` | Appends the run's data to a CSV file | |
-| `--tree` | Saves the tree to a file in CS Academy format | |
-| `--print-tree` | Prints the tree in CS Academy format | |
+| `--tree` | Saves the tree to a file | |
+| `--print-tree` | Prints the tree's edges | |
 | `-v, --version` | Shows the version | |
 | `-h, --help` | Shows the help | |
 
-To see a tree drawn, paste the `--print-tree` edges into the [CS Academy Graph Editor](https://csacademy.com/app/graph_editor/).
+> 🎨 To see the tree drawn, paste the `--print-tree` edges into the [CS Academy Graph Editor](https://csacademy.com/app/graph_editor/).
 
-### Your own instances
+### Your own graphs
 
-The first line has the number of vertices and edges; each of the others has one edge. The third value on each line is ignored. The graph must be connected.
+The first line has the number of vertices and edges, and each of the others has one edge. The third value on each line is ignored. The graph must be connected.
 
-```text
-5 5
-1 2 1
-2 3 1
-2 4 1
-3 4 1
-4 5 1
+```
+5 5 0
+1 2 0
+2 3 0
+2 4 0
+3 4 0
+4 5 0
 ```
 
-## Experiments
+## 🧪 Experiments
 
-The scripts need Bash (Linux, WSL or Git Bash) and the project already built. Each one **overwrites** its CSV file:
+With the project built, in Bash:
 
 ```bash
-./scripts/calibrar_alpha.sh      # alpha calibration -> results/calibracao.csv
-./scripts/rodar_experimentos.sh  # full experiments  -> results/experimentos.csv
+./scripts/calibrar_alpha.sh      # alpha calibration → results/calibracao.csv
+./scripts/rodar_experimentos.sh  # full experiments  → results/experimentos.csv
 ```
 
-## Project structure
+> ⚠️ Each script overwrites its CSV file.
 
-```text
+## 📁 Project structure
+
+```
 graph-grasp/
-├── include/          # Headers, organized like src/
 ├── src/
-│   ├── core/         # Graph, solution and verifier
-│   ├── algorithms/   # Greedy, randomized and reactive
-│   ├── io/           # Instance reading, CSV and CS Academy output
-│   └── main.cpp      # Command line
-├── tests/            # Integration tests
+│   ├── algorithms/     ⭐ greedy, randomized and reactive
+│   ├── core/           graph and verifier
+│   ├── io/             instance reading and tree output
+│   └── main.cpp        command line
+├── include/            headers, organized like src/
+├── tests/              integration tests
 ├── instances/
-│   ├── testes/       # Small instances with known optimum
-│   └── literatura/   # Benchmark instances
-├── scripts/          # Calibration and experiments
-├── results/          # CSV files
+│   ├── testes/         small graphs with known optimum
+│   └── literatura/     benchmark instances
+├── scripts/            calibration and experiments
+├── results/            CSV files
 └── Makefile
 ```
 
-## Authors
+## 👤 Author
 
-- [Davi Moljo Domingues](https://github.com/davimoljo)
+**Davi Moljo Domingues**: [@davimoljo](https://github.com/davimoljo)
+
+<div align="center">
+
+⭐ If you found this project interesting, consider giving it a star!
+
+</div>
