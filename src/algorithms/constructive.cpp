@@ -73,7 +73,7 @@ Solution construct_solution(const Graph& g, double alpha, std::mt19937& rng) {
         // então o guloso (alpha = 0) sempre dá o mesmo resultado.
         std::stable_sort(lc.begin(), lc.end(), by_cost);
 
-        // 3. montar a LRC e sortear (fórmula da aula)
+        // 3. montar a LRC e sortear
         //   k = max{1, ceil(alpha * |LC|)}
         //   LRC = os k primeiros candidatos da LC ordenada
         //   alpha = 0 -> k = 1 -> pega sempre o melhor (guloso)

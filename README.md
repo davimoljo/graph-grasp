@@ -1,118 +1,168 @@
+<div align="center">
+
 # graph-grasp
 
-Implementação em C++ da meta-heurística **GRASP** (*Greedy Randomized Adaptive Search Procedure*) aplicada ao problema da **Árvore Geradora com Mínimo de Vértices de Ramificação**.
+**Spanning trees with as few branch vertices as possible, in C++17**
 
----
+![C++17](https://img.shields.io/badge/C%2B%2B-17-00599C?style=flat-square&logo=cplusplus&logoColor=white)
+![Build](https://img.shields.io/badge/build-make-555555?style=flat-square)
+![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20Windows-555555?style=flat-square)
 
-## Estrutura de Pastas
+[![Leia em Português](https://img.shields.io/badge/Leia_em_Portugu%C3%AAs-009739?style=for-the-badge)](README.pt-BR.md)
 
-```text
-graph-grasp/
-├── include/              # Cabeçalhos (.hpp), na mesma divisão do src/
-├── src/
-│   ├── core/             # Grafo, solução e verificador independente
-│   ├── algorithms/       # Guloso, construtivo (LRC), randomizado e reativo
-│   ├── io/               # Leitura de instâncias, CSV e saída CS Academy
-│   └── main.cpp          # Linha de comando
-├── tests/                # Testes de integração (make test)
-├── instances/
-│   ├── testes/           # Instâncias pequenas com ótimo calculado à mão (OTIMOS.md)
-│   └── literatura/       # Instâncias de Carrabs et al. (2013) e planilha de referência
-├── scripts/              # Calibração do alpha e bateria de experimentos
-├── results/              # CSVs de calibração, experimentos e referências
-├── docs/                 # Relatório
-├── Makefile              # Compilação (Linux e Windows)
-├── como_executar.txt     # Como executar cada algoritmo (exigido na especificação)
-└── README.md
+</div>
+
+## About
+
+Given a connected graph, a spanning tree links all of its vertices without forming cycles. A vertex with degree greater than 2 in that tree is a **branch vertex**. The goal of this project is to find a spanning tree with the **minimum number of branch vertices**.
+
+This matters in optical networks, for example: every point where the signal splits needs special, expensive equipment, so fewer branches mean a cheaper network.
+
+The problem is NP-hard, so graph-grasp looks for good solutions quickly with greedy and randomized heuristics instead of guaranteeing the optimum.
+
+### Example
+
+Two spanning trees of the same graph (`instances/testes/t1_armadilha.txt`). Dotted lines are edges left out of the tree:
+
+```mermaid
+graph LR
+    subgraph good["0 branch vertices"]
+        a1((1)) --- a2((2)) --- a3((3)) --- a4((4)) --- a5((5))
+        a2 -.- a4
+    end
+    subgraph bad["1 branch vertex"]
+        b1((1)) --- b2((2)) --- b3((3))
+        b2 --- b4((4)) --- b5((5))
+        b3 -.- b4
+    end
+    style b2 fill:#e5484d,color:#fff
 ```
 
----
+## How it works
 
-## Pré-requisitos
+The tree grows one edge at a time, always connecting a vertex inside the tree to one outside it. Each candidate edge gets a cost: a large penalty if it creates a new branch vertex, plus the number of neighbors the new vertex still has outside the tree.
 
-### Linux
-- **G++** (com suporte a C++17)
-- **GNU Make**
+| Method | What it does |
+| --- | --- |
+| `greedy` | Always takes the cheapest edge. Deterministic. |
+| `randomized` | Draws from the best candidates. `alpha` sets how many: 0 is purely greedy, 1 is fully random. Keeps the best of several runs. |
+| `reactive` | Uses several `alpha` values and, after each block of iterations, favors the ones giving better results. |
 
-Em distribuições baseadas em Debian/Ubuntu:
+These methods follow the construction phase of **GRASP** (*Greedy Randomized Adaptive Search Procedure*), with no local search step. Every solution goes through an independent verifier before being printed.
+
+## Results
+
+Number of branch vertices on some of the benchmark instances (lower is better). The reactive column is the best of 10 runs with 300 iterations each; the time is the average per run.
+
+| Vertices | Edges | Greedy | Reactive | Literature heuristic | Optimum | Reactive time |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 60 | 107 | 5 | 4 | 5 | 3 | 0.008 s |
+| 100 | 114 | 28 | 26 | 27 | 26 | 0.010 s |
+| 200 | 222 | 59 | 54 | 54 | 51 | 0.036 s |
+| 300 | 326 | 89 | 85 | 85 | 81 | 0.068 s |
+| 400 | 429 | 123 | 117 | 118 | 112 | 0.113 s |
+| 500 | 534 | 151 | 148 | 145 | 141 | 0.162 s |
+
+Across the 16 instances tested, the reactive method matched or beat the literature heuristic in 10. All the data is in [`results/`](results).
+
+## Getting started
+
+### Requirements
+
+- **Linux / WSL:** G++ with C++17 support and GNU Make. On Debian or Ubuntu: `sudo apt install build-essential`
+- **Windows:** MinGW-w64 (G++ and `mingw32-make`), with its `bin/` folder in the `PATH`
+
+### Build
+
 ```bash
-sudo apt update && sudo apt install build-essential
-```
-
-### Windows
-- **G++** (MinGW-w64 ou MSYS2) e `mingw32-make` (ou `make` via MSYS2 / Git Bash / WSL)
-- Diretório `bin/` do MinGW-w64 adicionado ao `PATH` do sistema
-
----
-
-## Compilação
-
-Na raiz do repositório, execute:
-
-**Linux / MSYS2 / WSL:**
-```bash
+git clone https://github.com/davimoljo/graph-grasp.git
+cd graph-grasp
 make
 ```
 
-**Windows (`cmd` / PowerShell com MinGW-w64):**
-```cmd
-mingw32-make
-```
+On Windows with MinGW-w64, use `mingw32-make` instead of `make`. The executable is created at `bin/graph-grasp` (`bin\graph-grasp.exe` on Windows).
 
-O executável será gerado em:
-- **Linux:** `./bin/graph-grasp`
-- **Windows:** `.\bin\graph-grasp.exe`
-
-### Alvos disponíveis no `Makefile`
-
-| Comando        | Descrição                                      |
-| -------------- | ---------------------------------------------- |
-| `make`         | Compila o projeto em modo release              |
-| `make debug`   | Compila com símbolos de depuração (`-g -O0`)   |
-| `make clean`   | Remove os diretórios `build/` e `bin/`         |
-| `make rebuild` | Executa `clean` seguido de `all`               |
-| `make test`    | Compila e executa os testes de integração      |
-| `make help`    | Lista os alvos disponíveis                     |
-
----
-
-## Execução
+To run the integration tests:
 
 ```bash
-./bin/graph-grasp -i <instancia> -m <greedy|randomized|reactive> [OPCOES]
+make test
 ```
 
-Exemplos:
+### Run
 
 ```bash
+# Greedy
 ./bin/graph-grasp -i instances/testes/t1_armadilha.txt -m greedy
+
+# Randomized: alpha 0.3, 30 iterations
 ./bin/graph-grasp -i instances/testes/t5_triangulo_pendentes.txt -m randomized -a 0.3 -n 30
+
+# Reactive: three alphas, blocks of 30, 300 iterations
 ./bin/graph-grasp -i instances/testes/t3_estrela_dupla.txt -m reactive --alphas 0.05,0.1,0.2 -b 30 -n 300
 ```
 
-| Opção                | Descrição                                                          |
-| -------------------- | ------------------------------------------------------------------ |
-| `-i, --input`        | Caminho para o arquivo de instância *(obrigatório)*                |
-| `-m, --method`       | `greedy`, `randomized` ou `reactive` *(padrão: `reactive`)*        |
-| `-a, --alpha`        | $lpha$ do randomizado, em `[0.0, 1.0]` *(padrão: `0.1`)*         |
-| `--alphas`           | Lista de $lpha$s do reativo *(padrão: `0.05,0.1,0.2`)*           |
-| `-b, --block-size`   | Tamanho do bloco do reativo *(padrão: `30`)*                       |
-| `-n, --iterations`   | Número de iterações *(padrão: `30` randomizado, `300` reativo)*    |
-| `-s, --seed`         | Semente *(padrão: data/hora atual; é impressa na saída)*           |
-| `-o, --output`       | Acrescenta uma linha com os dados da execução em um CSV            |
-| `--tree`             | Salva a árvore no formato do CS Academy                            |
-| `--print-tree`       | Imprime a árvore no formato do CS Academy                          |
-| `-v, --version`      | Exibe a versão do programa                                         |
-| `-h, --help`         | Exibe a mensagem de ajuda                                          |
+On Windows, replace `./bin/graph-grasp` with `.\bin\graph-grasp.exe`. The program's messages are in Portuguese.
 
-Toda solução passa pelo verificador independente (`src/core/verifier.cpp`) antes de ser impressa.
+### Options
 
-### Experimentos
+| Option | Description | Default |
+| --- | --- | --- |
+| `-i, --input` | Instance file | required |
+| `-m, --method` | `greedy`, `randomized` or `reactive` | `reactive` |
+| `-a, --alpha` | `alpha` for `randomized`, from 0 to 1 | `0.1` |
+| `--alphas` | List of `alpha` values for `reactive` | `0.05,0.1,0.2` |
+| `-b, --block-size` | Block size for `reactive` | `30` |
+| `-n, --iterations` | Number of iterations | `30` randomized, `300` reactive |
+| `-s, --seed` | Random seed, to reproduce a run | current time |
+| `-o, --output` | Appends the run's data to a CSV file | |
+| `--tree` | Saves the tree to a file in CS Academy format | |
+| `--print-tree` | Prints the tree in CS Academy format | |
+| `-v, --version` | Shows the version | |
+| `-h, --help` | Shows the help | |
 
-```bash
-./scripts/calibrar_alpha.sh      # calibra o alpha (results/calibracao.csv)
-./scripts/rodar_experimentos.sh  # bateria completa (results/experimentos.csv)
+To see a tree drawn, paste the `--print-tree` edges into the [CS Academy Graph Editor](https://csacademy.com/app/graph_editor/).
+
+### Your own instances
+
+The first line has the number of vertices and edges; each of the others has one edge. The third value on each line is ignored. The graph must be connected.
+
+```text
+5 5
+1 2 1
+2 3 1
+2 4 1
+3 4 1
+4 5 1
 ```
 
-Os valores de referência da literatura (Carrabs et al., 2013) das instâncias usadas estão em `results/referencias.csv`.
-Veja também `como_executar.txt`.
+## Experiments
+
+The scripts need Bash (Linux, WSL or Git Bash) and the project already built. Each one **overwrites** its CSV file:
+
+```bash
+./scripts/calibrar_alpha.sh      # alpha calibration -> results/calibracao.csv
+./scripts/rodar_experimentos.sh  # full experiments  -> results/experimentos.csv
+```
+
+## Project structure
+
+```text
+graph-grasp/
+├── include/          # Headers, organized like src/
+├── src/
+│   ├── core/         # Graph, solution and verifier
+│   ├── algorithms/   # Greedy, randomized and reactive
+│   ├── io/           # Instance reading, CSV and CS Academy output
+│   └── main.cpp      # Command line
+├── tests/            # Integration tests
+├── instances/
+│   ├── testes/       # Small instances with known optimum
+│   └── literatura/   # Benchmark instances
+├── scripts/          # Calibration and experiments
+├── results/          # CSV files
+└── Makefile
+```
+
+## Authors
+
+- [Davi Moljo Domingues](https://github.com/davimoljo)
